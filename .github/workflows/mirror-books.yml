@@ -15,6 +15,7 @@ jobs:
     permissions: { contents: write }
     steps:
       - uses: actions/checkout@v4
+      - run: sudo apt-get install -y -qq poppler-utils >/dev/null
       - name: Download each book from the first source that works
         run: |
           mkdir out
@@ -30,7 +31,13 @@ jobs:
                   *.epub) [ "${magic:0:2}" = "PK" ] && ok=1 ;;
                 esac
               fi
-              [ $ok = 1 ] && { echo "OK   $name  $(stat -c %s "out/$name") bytes  from $u"; break; }
+              if [ $ok = 1 ]; then
+                case "$name" in
+                  *.epub) title=$(unzip -p "out/$name" '*.opf' 2>/dev/null | grep -o '<dc:title[^>]*>[^<]*' | head -1 | sed 's/.*>//') ;;
+                  *.pdf) title=$(pdftotext -l 3 "out/$name" - 2>/dev/null | tr -s '[:space:]' ' ' | cut -c1-120) ;;
+                esac
+                echo "OK   $name  $(stat -c %s "out/$name") bytes  from $u  | $title"; break
+              fi
               echo "skip $name  $u"
             done
             [ $ok = 1 ] || { echo "MISSING $name"; rm -f "out/$name"; missing=1; }
