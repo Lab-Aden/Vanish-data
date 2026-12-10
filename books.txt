@@ -1,0 +1,9 @@
+book-survival.pdf https://www.sjsu.edu/people/michelle.hager/docs/fm_21-76_us_army_survival_manual_2006.pdf https://irp.fas.org/doddir/army/fm21-76.pdf
+book-multiservice.pdf https://rmp.nc.gov/LCF/Publications/AL_Resources/Survival/Multi%20Service%20Survival%20Manual.pdf https://irp.fas.org/doddir/army/atp3-50-21.pdf
+book-first-aid.pdf https://ciehub.info/ref/TC/4-02x1_2018.pdf https://irp.fas.org/doddir/milmed/first.pdf
+book-ranger.pdf https://www.atu.edu/rotc/docs/3_21-76_Ranger_HB.pdf https://irp.fas.org/doddir/army/tc3-21-76.pdf
+book-canning.pdf https://extension.msstate.edu/sites/default/files/publications/P1152_web.pdf https://agri.nv.gov/uploadedFiles/agrinvgov/Content/Food/Craft_Foods/Complete%20Guide%20to%20Home%20Canning.pdf
+book-fema.pdf https://www.ready.gov/sites/default/files/2021-11/are-you-ready-guide.pdf
+book-scouts-1911.epub https://www.gutenberg.org/cache/epub/29558/pg29558-images-3.epub
+book-camplore.epub https://www.gutenberg.org/cache/epub/44215/pg44215-images-3.epub
+book-nessmuk.epub https://www.gutenberg.org/cache/epub/34607/pg34607-images-3.epub

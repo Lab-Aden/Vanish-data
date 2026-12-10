@@ -1,0 +1,47 @@
+# Keeps a copy of every survival book (public-domain government manuals and
+# Project Gutenberg ebooks) in the "books" release, so Vanish doesn't depend on
+# outside servers. books.txt: <asset name> <source URL> [more source URLs...]
+name: Mirror books
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/mirror-books.yml", "books.txt"]
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download each book from the first source that works
+        run: |
+          mkdir out
+          missing=0
+          while read -r name urls; do
+            [ -z "$name" ] && continue
+            ok=0
+            for u in $urls; do
+              if curl -fsSL --retry 3 -A "Mozilla/5.0 (Android 12; Mobile)" -o "out/$name" "$u"; then
+                magic=$(head -c 4 "out/$name")
+                case "$name" in
+                  *.pdf) [ "$magic" = "%PDF" ] && ok=1 ;;
+                  *.epub) [ "${magic:0:2}" = "PK" ] && ok=1 ;;
+                esac
+              fi
+              [ $ok = 1 ] && { echo "OK   $name  $(stat -c %s "out/$name") bytes  from $u"; break; }
+              echo "skip $name  $u"
+            done
+            [ $ok = 1 ] || { echo "MISSING $name"; rm -f "out/$name"; missing=1; }
+          done < books.txt
+          ls -la out
+          echo "missing=$missing" >> "$GITHUB_ENV"
+      - name: Publish to the "books" release
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release view books -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create books -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Survival books & manuals" \
+              --notes "Public-domain US government manuals and Project Gutenberg ebooks (gutenberg.org), mirrored for the Vanish app."
+          gh release upload books -R "$GITHUB_REPOSITORY" --clobber out/*
+          [ "$missing" = 0 ]
