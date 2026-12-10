@@ -24,3 +24,5 @@ book-herb-fernie.epub https://www.gutenberg.org/cache/epub/19352/pg19352-images-
 book-herb-weeds.epub https://www.gutenberg.org/cache/epub/76922/pg76922-images-3.epub
 book-herb-barks.epub https://www.gutenberg.org/cache/epub/77360/pg77360-images-3.epub
 book-herb-roots.epub https://www.gutenberg.org/cache/epub/78958/pg78958-images-3.epub
+book-kreps-woodcraft.epub https://www.gutenberg.org/cache/epub/34773/pg34773-images-3.epub
+book-camp-trail.epub https://www.gutenberg.org/cache/epub/32950/pg32950-images-3.epub
