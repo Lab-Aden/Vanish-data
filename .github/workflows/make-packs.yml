@@ -121,3 +121,23 @@ jobs:
           PY
       - uses: actions/upload-artifact@v4
         with: { name: places-pack, path: "*.vplaces", retention-days: 30, compression-level: 0 }
+
+  publish:
+    needs: [routing, places]
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: route-pack }
+      - uses: actions/download-artifact@v4
+        with: { name: places-pack }
+      - name: Publish as release "packs-<name>" (plain download links for the app)
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          ls -la
+          TAG="packs-$NAME"
+          gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create "$TAG" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$NAME packs" \
+              --notes "Offline roads (.vroute) and address search (.vplaces). Map data © OpenStreetMap contributors (ODbL); addresses from Overture Maps Foundation."
+          gh release upload "$TAG" -R "$GITHUB_REPOSITORY" --clobber ./*.vroute ./*.vplaces
+          for f in ./*.vroute ./*.vplaces; do echo "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$(basename "$f")"; done
