@@ -9,9 +9,7 @@ book-camplore.epub https://www.gutenberg.org/cache/epub/44215/pg44215-images-3.e
 book-nessmuk.epub https://www.gutenberg.org/cache/epub/34607/pg34607-images-3.epub
 book-nwss.pdf https://apps.dtic.mil/sti/pdfs/ADA328301.pdf https://apps.dtic.mil/sti/tr/pdf/ADA328301.pdf https://archive.org/download/Nuclear_War_Survival_Skills_Cresson_Kearny/Nuclear_War_Survival_Skills_Cresson_Kearny.pdf
 book-landnav.pdf https://elon.edu/assets/docs/rotc/FM%203-25.26%20Map%20Reading%20and%20Land%20Navigation.pdf https://archive.org/download/MManuals/Fm3-25.26MapReadingAndLandNavigation.pdf
-book-fm3-05-70.pdf https://biotech.law.lsu.edu/blaw/DOD/fm3-05-70.pdf
 book-usmc-survival.pdf https://archive.org/download/MManuals/UsMarineCorps-Survival-Mcrp3-02f.pdf
-book-ships-medicine.pdf https://stacks.cdc.gov/view/cdc/64237/cdc_64237_DS1.pdf
 book-kephart-1.pdf https://archive.org/download/campingwoodcraft01keph/campingwoodcraft01keph.pdf
 book-kephart-2.pdf https://ia601300.us.archive.org/9/items/bookofcampingwoo02keph/bookofcampingwoo02keph.pdf https://archive.org/download/bookofcampingwoo02keph/bookofcampingwoo02keph.pdf
 book-shelters.epub https://www.gutenberg.org/cache/epub/28255/pg28255-images-3.epub
