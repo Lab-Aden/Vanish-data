@@ -1,0 +1,123 @@
+# Builds the offline directions packs for a region:
+#   <name>.vroute  : road network for turn-by-turn directions (Valhalla tiles, from OpenStreetMap)
+#   <name>.vplaces : address and place search (Overture addresses + OpenStreetMap places)
+name: Make region packs
+
+on:
+  workflow_dispatch:
+    inputs:
+      name:
+        description: Pack name
+        default: tennessee-mississippi
+      regions:
+        description: Geofabrik extracts (space-separated)
+        default: north-america/us/tennessee north-america/us/mississippi
+      bbox:
+        description: "Bounding box for addresses: west,south,east,north"
+        default: "-91.66,30.17,-81.64,36.68"
+  push:
+    branches: [main]
+    paths: [".github/workflows/make-packs.yml", "scripts/packs/**"]
+
+env:
+  NAME: ${{ inputs.name || 'tennessee-mississippi' }}
+  REGIONS: ${{ inputs.regions || 'north-america/us/tennessee north-america/us/mississippi' }}
+  BBOX: ${{ inputs.bbox || '-91.66,30.17,-81.64,36.68' }}
+
+jobs:
+  osm:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download OpenStreetMap extracts
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq osmium-tool
+          files=""
+          for r in $REGIONS; do
+            f="$(basename $r).osm.pbf"
+            curl -sSfL -o "$f" "https://download.geofabrik.de/$r-latest.osm.pbf"
+            files="$files $f"
+          done
+          osmium merge $files -o region.osm.pbf
+          ls -lh *.pbf
+      - uses: actions/upload-artifact@v4
+        with: { name: osm, path: region.osm.pbf, retention-days: 2, compression-level: 0 }
+
+  routing:
+    needs: osm
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: osm }
+      - name: Build road network (Valhalla)
+        run: |
+          # Same Valhalla line as the phone's engine (valhalla-mobile 0.6.x is on 3.6).
+          IMG=ghcr.io/valhalla/valhalla:3.6.3
+          docker pull $IMG || { IMG=ghcr.io/valhalla/valhalla:latest; docker pull $IMG; }
+          echo "IMG=$IMG" >> $GITHUB_ENV
+          mkdir -p data/tiles && mv region.osm.pbf data/
+          docker run --rm -v "$PWD/data:/data" $IMG valhalla_build_config \
+            --mjolnir-tile-dir /data/tiles --mjolnir-timezone /data/tiles/timezones.sqlite \
+            --mjolnir-admin /data/tiles/admins.sqlite > data/valhalla.json
+          docker run --rm -v "$PWD/data:/data" $IMG valhalla_build_tiles -c /data/valhalla.json /data/region.osm.pbf 2>&1 | tail -20
+          (cd data/tiles && tar -cf "../../$NAME.vroute" --exclude='*.sqlite' .)
+          ls -lh "$NAME.vroute"
+      - name: Test a route (Nashville to Jackson, MS)
+        run: |
+          docker run --rm -v "$PWD/data:/data" $IMG valhalla_service /data/valhalla.json route \
+            '{"locations":[{"lat":36.1627,"lon":-86.7816},{"lat":32.2988,"lon":-90.1848}],"costing":"auto","directions_options":{"units":"miles"}}' \
+            | python3 -c "import json,sys; r=json.load(sys.stdin); t=r['trip']; print('miles', t['summary']['length'], 'minutes', round(t['summary']['time']/60)); print([m['instruction'] for m in t['legs'][0]['maneuvers']][:6])"
+      - uses: actions/upload-artifact@v4
+        with: { name: route-pack, path: "*.vroute", retention-days: 30, compression-level: 0 }
+
+  places:
+    needs: osm
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: osm }
+      - name: Tools
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq osmium-tool
+          pip install -q duckdb
+      - name: Places from OpenStreetMap
+        run: |
+          osmium tags-filter region.osm.pbf \
+            n/place=city,town,village,hamlet,suburb,neighbourhood,locality \
+            nwr/amenity nwr/shop nwr/tourism nwr/leisure=park,nature_reserve,campground,marina nwr/healthcare \
+            nwr/natural=peak,spring,water,beach nwr/historic -o filtered.osm.pbf
+          osmium export filtered.osm.pbf -f geojsonseq -o places.geojsonseq --geometry-types=point,polygon
+          wc -l places.geojsonseq
+      - name: Addresses from Overture
+        run: |
+          REL=$(aws s3 ls --no-sign-request s3://overturemaps-us-west-2/release/ | awk '{print $2}' | tr -d / | sort | tail -1)
+          echo "Overture release $REL"
+          IFS=, read W S E N <<< "$BBOX"
+          python3 - <<PY
+          import duckdb
+          con = duckdb.connect()
+          con.execute("INSTALL httpfs; LOAD httpfs; INSTALL spatial; LOAD spatial; SET s3_region='us-west-2';")
+          con.execute("""
+            COPY (
+              SELECT street, number, unit, postcode, postal_city, address_levels,
+                     ST_X(geometry) AS lon, ST_Y(geometry) AS lat
+              FROM read_parquet('s3://overturemaps-us-west-2/release/$REL/theme=addresses/type=address/*', hive_partitioning=1)
+              WHERE country = 'US' AND bbox.xmin > $W AND bbox.xmax < $E AND bbox.ymin > $S AND bbox.ymax < $N
+            ) TO 'addresses.parquet' (FORMAT parquet)
+          """)
+          print(con.execute("SELECT count(*), count(DISTINCT street) FROM 'addresses.parquet'").fetchall())
+          PY
+      - name: Build search file
+        run: |
+          python3 scripts/packs/build_places.py "$NAME.vplaces" addresses.parquet places.geojsonseq "$NAME"
+          ls -lh "$NAME.vplaces"
+          python3 - <<PY
+          import sqlite3
+          db = sqlite3.connect("$NAME.vplaces")
+          for q in ['"broadway"* AND "nashville"*', '"state"* AND "st"* AND "jackson"*', '"kroger"*']:
+              print(q, db.execute("SELECT ref, words FROM search WHERE search MATCH ? LIMIT 3", (q,)).fetchall())
+          PY
+      - uses: actions/upload-artifact@v4
+        with: { name: places-pack, path: "*.vplaces", retention-days: 30, compression-level: 0 }
