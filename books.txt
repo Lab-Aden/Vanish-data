@@ -19,3 +19,8 @@ book-knots.epub https://www.gutenberg.org/cache/epub/13510/pg13510-images-3.epub
 book-home-nursing.epub https://www.gutenberg.org/cache/epub/32250/pg32250-images-3.epub
 book-rorer-canning.epub https://www.gutenberg.org/cache/epub/13775/pg13775-images-3.epub
 book-garden-storing.epub https://www.gutenberg.org/cache/epub/59977/pg59977-images-3.epub
+book-herb-culpeper.epub https://www.gutenberg.org/cache/epub/49513/pg49513-images-3.epub
+book-herb-fernie.epub https://www.gutenberg.org/cache/epub/19352/pg19352-images-3.epub
+book-herb-weeds.epub https://www.gutenberg.org/cache/epub/76922/pg76922-images-3.epub
+book-herb-barks.epub https://www.gutenberg.org/cache/epub/77360/pg77360-images-3.epub
+book-herb-roots.epub https://www.gutenberg.org/cache/epub/78958/pg78958-images-3.epub
