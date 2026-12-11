@@ -24,3 +24,12 @@ book-herb-barks.epub https://www.gutenberg.org/cache/epub/77360/pg77360-images-3
 book-herb-roots.epub https://www.gutenberg.org/cache/epub/78958/pg78958-images-3.epub
 book-kreps-woodcraft.epub https://www.gutenberg.org/cache/epub/34773/pg34773-images-3.epub
 book-camp-trail.epub https://www.gutenberg.org/cache/epub/32950/pg32950-images-3.epub
+power-solar-sun.pdf https://www.nrel.gov/docs/fy04osti/35297.pdf
+power-solar-own.pdf https://www1.eere.energy.gov/solar//pdfs/43844.pdf
+power-wind.pdf https://www.govinfo.gov/content/pkg/GOVPUB-E10-PURL-LPS101495/pdf/GOVPUB-E10-PURL-LPS101495.pdf https://nrel.gov/docs/fy03osti/34341.pdf
+power-wind-guidebook.pdf https://windexchange.energy.gov/small-wind-guidebook.pdf
+power-microhydro.pdf https://webharvest.gov/peth04/20041021115337/http://www.nrel.gov/docs/fy01osti/29065.pdf
+power-microhydro-handbook.pdf https://library.uniteddiversity.coop/Energy/Hydro/Microhydropower_Handbook_1.pdf
+power-electricity-boys.epub https://www.gutenberg.org/cache/epub/22766/pg22766-images-3.epub
+power-boy-electrician.epub https://www.gutenberg.org/cache/epub/63207/pg63207-images-3.epub
+power-two-boys.epub https://www.gutenberg.org/cache/epub/28335/pg28335-images-3.epub
