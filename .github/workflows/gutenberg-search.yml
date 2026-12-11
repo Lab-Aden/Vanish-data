@@ -8,20 +8,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - run: curl -fsSL --retry 5 -A "Mozilla/5.0" -o cat.csv https://www.gutenberg.org/cache/epub/feeds/pg_catalog.csv && ls -la cat.csv
       - run: |
           python3 - <<'PY'
-          import json, urllib.request, urllib.parse, time
+          import csv
+          rows = [r for r in csv.DictReader(open("cat.csv", encoding="utf-8")) if r.get("Language") == "en" and r.get("Type") == "Text"]
+          print(len(rows), "English texts")
           for q in open("scripts/books/search.txt").read().splitlines():
-              if not q.strip(): continue
-              url = "https://gutendex.com/books/?search=" + urllib.parse.quote(q)
-              try:
-                  d = json.load(urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=60))
-              except Exception as e:
-                  print("##", q, "ERROR", e); continue
-              print("##", q, d.get("count"))
-              for b in d["results"][:6]:
-                  a = "; ".join(x["name"] + (f" ({x.get('birth_year')}-{x.get('death_year')})") for x in b["authors"])
-                  epub = "epub" if any("epub" in k for k in b["formats"]) else "-"
-                  print(f'  {b["id"]:>6} {b["download_count"]:>6} {epub} {b["title"][:90]} | {a[:60]} | {",".join(b["languages"])} cr={b["copyright"]}')
-              time.sleep(1)
+              q = q.strip()
+              if not q: continue
+              words = q.lower().split()
+              hits = [r for r in rows if all(w in (r["Title"] + " " + r["Authors"] + " " + r["Subjects"]).lower() for w in words)]
+              print("##", q, len(hits))
+              for r in hits[:8]:
+                  print(f'  {r["Text#"]:>6} {r["Title"][:90]!r} | {r["Authors"][:50]} | {r["Subjects"][:80]}')
           PY
