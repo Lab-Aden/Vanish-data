@@ -1,0 +1,13 @@
+name: List Kiwix files
+on:
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/kiwix-ls.yml"]
+jobs:
+  ls:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for d in ifixit other; do
+            curl -fsSL https://download.kiwix.org/zim/$d/ | grep -oE 'href="(ifixit|mdwiki)[^"]+"' | sort | tail -30
+          done
