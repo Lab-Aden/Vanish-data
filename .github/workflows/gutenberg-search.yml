@@ -1,0 +1,27 @@
+name: Search Project Gutenberg
+on:
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/gutenberg-search.yml", "scripts/books/search.txt"]
+jobs:
+  search:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          import json, urllib.request, urllib.parse, time
+          for q in open("scripts/books/search.txt").read().splitlines():
+              if not q.strip(): continue
+              url = "https://gutendex.com/books/?search=" + urllib.parse.quote(q)
+              try:
+                  d = json.load(urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=60))
+              except Exception as e:
+                  print("##", q, "ERROR", e); continue
+              print("##", q, d.get("count"))
+              for b in d["results"][:6]:
+                  a = "; ".join(x["name"] + (f" ({x.get('birth_year')}-{x.get('death_year')})") for x in b["authors"])
+                  epub = "epub" if any("epub" in k for k in b["formats"]) else "-"
+                  print(f'  {b["id"]:>6} {b["download_count"]:>6} {epub} {b["title"][:90]} | {a[:60]} | {",".join(b["languages"])} cr={b["copyright"]}')
+              time.sleep(1)
+          PY
