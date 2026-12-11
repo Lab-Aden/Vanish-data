@@ -41,7 +41,7 @@ jobs:
           files=""
           for r in $REGIONS; do
             f="$(basename $r).osm.pbf"
-            curl -sSfL -o "$f" "https://download.geofabrik.de/$r-latest.osm.pbf"
+            curl -sSfL --retry 8 --retry-all-errors --retry-delay 30 -o "$f" "https://download.geofabrik.de/$r-latest.osm.pbf"
             files="$files $f"
           done
           osmium merge $files -o region.osm.pbf
