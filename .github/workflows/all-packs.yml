@@ -10,7 +10,7 @@ on:
         default: ""
   push:
     branches: [main]
-    paths: ["packs.json"]
+    paths: ["packs.json", "only.txt"]
 
 jobs:
   list:
@@ -24,7 +24,7 @@ jobs:
         run: |
           python3 -c "
           import json, os
-          only = os.environ.get('ONLY','').split()
+          only = (os.environ.get('ONLY') or (open('only.txt').read() if os.path.exists('only.txt') else '')).split()
           r = [x for x in json.load(open('packs.json')) if not only or x['name'] in only]
           print('regions=' + json.dumps(r))" >> "$GITHUB_OUTPUT"
 

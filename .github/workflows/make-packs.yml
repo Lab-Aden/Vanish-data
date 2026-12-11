@@ -139,16 +139,21 @@ jobs:
         with: { name: "route-pack-${{ env.NAME }}" }
       - uses: actions/download-artifact@v4
         with: { name: "places-pack-${{ env.NAME }}" }
-      - name: Publish as release "packs-<name>" (plain download links for the app)
+      - name: Publish to the shared "packs" release (plain download links for the app)
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           ls -la
-          TAG="packs-$NAME"
-          gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
-            gh release create "$TAG" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$NAME packs" \
-              --notes "Offline roads (.vroute) and address search (.vplaces). Map data © OpenStreetMap contributors (ODbL); addresses from Overture Maps Foundation."
           for f in ./*.vroute ./*.vplaces; do
             [ "$(stat -c %s "$f")" -lt 2147000000 ] || { echo "::error::$f is over GitHub's 2 GB file limit"; exit 1; }
           done
-          gh release upload "$TAG" -R "$GITHUB_REPOSITORY" --clobber ./*.vroute ./*.vplaces
-          for f in ./*.vroute ./*.vplaces; do echo "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$(basename "$f")"; done
+          for i in 1 2 3 4 5 6; do
+            gh release view packs -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 && break
+            gh release create packs -R "$GITHUB_REPOSITORY" --title "Directions packs" \
+              --notes "Offline roads (.vroute) and address search (.vplaces) for each region. Map data © OpenStreetMap contributors (ODbL); addresses from Overture Maps Foundation." && break
+            sleep $((i * 30))
+          done
+          for i in 1 2 3 4 5 6; do
+            gh release upload packs -R "$GITHUB_REPOSITORY" --clobber ./*.vroute ./*.vplaces && break
+            sleep $((i * 30))
+          done
+          for f in ./*.vroute ./*.vplaces; do echo "https://github.com/$GITHUB_REPOSITORY/releases/download/packs/$(basename "$f")"; done
