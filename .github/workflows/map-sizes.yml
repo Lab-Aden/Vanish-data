@@ -1,0 +1,30 @@
+# Estimates how big each Get content map region is, using the official pmtiles
+# tool's --dry-run against the newest Protomaps world map. maps.txt: <name> <bbox> <maxzoom>
+name: Map sizes
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/map-sizes.yml", "maps.txt"]
+
+jobs:
+  sizes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pmtiles tool
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release download --repo protomaps/go-pmtiles --pattern '*Linux_x86_64.tar.gz' --output pmtiles.tgz
+          tar xzf pmtiles.tgz pmtiles
+      - name: Dry-run every region
+        run: |
+          key=$(curl -s https://build-metadata.protomaps.dev/builds.json | python3 -c "import json,sys; print(sorted(b['key'] for b in json.load(sys.stdin) if b['key'].endswith('.pmtiles'))[-1])")
+          url="https://build.protomaps.com/$key"; echo "World map: $url"
+          while read -r name bbox z; do
+            [ -z "$name" ] && continue
+            out=$(./pmtiles extract "$url" /tmp/x.pmtiles --bbox="$bbox" --maxzoom="$z" --dry-run 2>&1 | tr '\n' ' ')
+            echo "SIZE $name z$z :: $(echo "$out" | grep -oiE '(archive size of|total size)[^,;]*' | head -2 | tr '\n' ' ') :: $(echo "$out" | tail -c 300)"
+          done < maps.txt
