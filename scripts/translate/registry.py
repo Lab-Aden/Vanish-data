@@ -32,16 +32,19 @@ def main(out):
             print("collection", coll, "failed:", e)
     if not recs:
         sys.exit("no model records")
-    print("example record:", json.dumps(recs[0])[:800])
+    print("example record:", json.dumps(recs[0])[:1500])
+    print("record keys:", sorted({k for r in recs for k in r}))
+    print("filters:", sorted({str(r.get("filter_expression")) for r in recs})[:20])
+    print("archs:", sorted({str(r.get("architecture")) for r in recs}))
     pairs = {}
     for r in recs:
         if r.get("filter_expression"):
             continue  # nightly / pre-release only
         a = r.get("attachment") or {}
-        key = (r["fromLang"], r["toLang"])
+        key = (r.get("sourceLanguage") or r["fromLang"], r.get("targetLanguage") or r["toLang"])
         p = pairs.setdefault(key, {})
         p.setdefault(r["version"], []).append({
-            "type": r["fileType"], "name": r["name"], "size": a.get("size"),
+            "type": r["fileType"], "name": r["name"], "size": a.get("size"), "file": a.get("filename"),
             "sha256": a.get("hash"), "url": CDN + a.get("location", ""),
             "arch": r.get("architecture"),
         })

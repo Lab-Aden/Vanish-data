@@ -12,7 +12,10 @@ for typ, x in p["files"].items():
     raw = urllib.request.urlopen(x["url"], timeout=300).read()
     if raw[:2] == b"\x1f\x8b":
         raw = gzip.decompress(raw)
-    name = x["name"][:-3] if x["name"].endswith(".gz") else x["name"]
+    elif raw[:4] == b"\x28\xb5\x2f\xfd":
+        import subprocess
+        raw = subprocess.run(["zstd", "-dc"], input=raw, capture_output=True, check=True).stdout
+    name = x["name"]
     open(os.path.join(d, name), "wb").write(raw)
     paths[typ] = os.path.join(d, name)
     print(typ, name, len(raw))
