@@ -1,14 +1,386 @@
 [
  {
+  "name": "alberta",
+  "regions": "north-america/canada/alberta",
+  "bbox": "-120.05,48.94,-109.95,60.05",
+  "country": "CA"
+ },
+ {
+  "name": "british-columbia",
+  "regions": "north-america/canada/british-columbia",
+  "bbox": "-139.11,48.27,-114.0,60.05",
+  "country": "CA"
+ },
+ {
+  "name": "manitoba",
+  "regions": "north-america/canada/manitoba",
+  "bbox": "-102.05,48.94,-88.9,60.05",
+  "country": "CA"
+ },
+ {
+  "name": "new-brunswick",
+  "regions": "north-america/canada/new-brunswick",
+  "bbox": "-69.1,44.58,-63.78,48.12",
+  "country": "CA"
+ },
+ {
+  "name": "newfoundland-and-labrador",
+  "regions": "north-america/canada/newfoundland-and-labrador",
+  "bbox": "-67.81,46.58,-52.6,60.36",
+  "country": "CA"
+ },
+ {
+  "name": "northwest-territories",
+  "regions": "north-america/canada/northwest-territories",
+  "bbox": "-136.5,59.95,-101.94,78.81",
+  "country": "CA"
+ },
+ {
+  "name": "nova-scotia",
+  "regions": "north-america/canada/nova-scotia",
+  "bbox": "-66.37,43.47,-59.68,47.06",
+  "country": "CA"
+ },
+ {
+  "name": "nunavut",
+  "regions": "north-america/canada/nunavut",
+  "bbox": "-120.73,51.89,-61.16,83.17",
+  "country": "CA"
+ },
+ {
+  "name": "ontario",
+  "regions": "north-america/canada/ontario",
+  "bbox": "-95.21,41.62,-74.29,56.9",
+  "country": "CA"
+ },
+ {
   "name": "prince-edward-island",
   "regions": "north-america/canada/prince-edward-island",
   "bbox": "-64.45,45.92,-61.97,47.11",
   "country": "CA"
  },
  {
+  "name": "quebec",
+  "regions": "north-america/canada/quebec",
+  "bbox": "-79.76,44.95,-57.05,62.62",
+  "country": "CA"
+ },
+ {
+  "name": "saskatchewan",
+  "regions": "north-america/canada/saskatchewan",
+  "bbox": "-110.05,48.94,-101.32,60.05",
+  "country": "CA"
+ },
+ {
+  "name": "yukon",
+  "regions": "north-america/canada/yukon",
+  "bbox": "-141.05,59.95,-123.77,69.7",
+  "country": "CA"
+ },
+ {
+  "name": "mexico",
+  "regions": "north-america/mexico",
+  "bbox": "-118.45,14.5,-86.7,32.75",
+  "country": "MX"
+ },
+ {
   "name": "alabama",
   "regions": "north-america/us/alabama",
   "bbox": "-88.54,30.18,-84.87,35.07",
+  "country": "US"
+ },
+ {
+  "name": "alaska",
+  "regions": "north-america/us/alaska",
+  "bbox": "-170.05,51.15,-129.85,71.55",
+  "country": "US"
+ },
+ {
+  "name": "arizona",
+  "regions": "north-america/us/arizona",
+  "bbox": "-114.89,31.27,-109.0,37.05",
+  "country": "US"
+ },
+ {
+  "name": "arkansas",
+  "regions": "north-america/us/arkansas",
+  "bbox": "-94.67,32.96,-89.64,36.55",
+  "country": "US"
+ },
+ {
+  "name": "california",
+  "regions": "north-america/us/california",
+  "bbox": "-124.42,32.48,-114.08,42.05",
+  "country": "US"
+ },
+ {
+  "name": "colorado",
+  "regions": "north-america/us/colorado",
+  "bbox": "-109.1,36.95,-101.96,41.05",
+  "country": "US"
+ },
+ {
+  "name": "connecticut",
+  "regions": "north-america/us/connecticut",
+  "bbox": "-73.77,40.94,-71.75,42.11",
+  "country": "US"
+ },
+ {
+  "name": "delaware",
+  "regions": "north-america/us/delaware",
+  "bbox": "-75.83,38.4,-74.99,39.89",
+  "country": "US"
+ },
+ {
+  "name": "florida",
+  "regions": "north-america/us/florida",
+  "bbox": "-87.66,24.49,-79.99,31.05",
+  "country": "US"
+ },
+ {
+  "name": "georgia",
+  "regions": "north-america/us/georgia",
+  "bbox": "-85.67,30.32,-80.82,35.05",
+  "country": "US"
+ },
+ {
+  "name": "hawaii",
+  "regions": "north-america/us/hawaii",
+  "bbox": "-160.3,18.85,-154.75,22.3",
+  "country": "US"
+ },
+ {
+  "name": "idaho",
+  "regions": "north-america/us/idaho",
+  "bbox": "-117.25,41.95,-111.0,49.04",
+  "country": "US"
+ },
+ {
+  "name": "illinois",
+  "regions": "north-america/us/illinois",
+  "bbox": "-91.55,36.94,-86.99,42.56",
+  "country": "US"
+ },
+ {
+  "name": "indiana",
+  "regions": "north-america/us/indiana",
+  "bbox": "-88.15,37.74,-84.74,41.81",
+  "country": "US"
+ },
+ {
+  "name": "iowa",
+  "regions": "north-america/us/iowa",
+  "bbox": "-96.68,40.33,-90.1,43.55",
+  "country": "US"
+ },
+ {
+  "name": "kansas",
+  "regions": "north-america/us/kansas",
+  "bbox": "-102.07,36.95,-94.57,40.05",
+  "country": "US"
+ },
+ {
+  "name": "kentucky",
+  "regions": "north-america/us/kentucky",
+  "bbox": "-89.61,36.45,-81.92,39.18",
+  "country": "US"
+ },
+ {
+  "name": "louisiana",
+  "regions": "north-america/us/louisiana",
+  "bbox": "-94.09,28.93,-88.76,33.07",
+  "country": "US"
+ },
+ {
+  "name": "maine",
+  "regions": "north-america/us/maine",
+  "bbox": "-71.13,43.02,-66.94,47.51",
+  "country": "US"
+ },
+ {
+  "name": "maryland",
+  "regions": "north-america/us/maryland",
+  "bbox": "-79.54,37.9,-74.99,39.77",
+  "country": "US"
+ },
+ {
+  "name": "massachusetts",
+  "regions": "north-america/us/massachusetts",
+  "bbox": "-73.56,41.2,-69.88,42.93",
+  "country": "US"
+ },
+ {
+  "name": "michigan",
+  "regions": "north-america/us/michigan",
+  "bbox": "-90.46,41.65,-82.09,48.35",
+  "country": "US"
+ },
+ {
+  "name": "minnesota",
+  "regions": "north-america/us/minnesota",
+  "bbox": "-97.28,43.45,-89.45,49.42",
+  "country": "US"
+ },
+ {
+  "name": "mississippi",
+  "regions": "north-america/us/mississippi",
+  "bbox": "-91.71,30.14,-88.03,35.05",
+  "country": "US"
+ },
+ {
+  "name": "missouri",
+  "regions": "north-america/us/missouri",
+  "bbox": "-95.82,35.94,-89.07,40.67",
+  "country": "US"
+ },
+ {
+  "name": "montana",
+  "regions": "north-america/us/montana",
+  "bbox": "-116.1,44.35,-103.95,49.04",
+  "country": "US"
+ },
+ {
+  "name": "nebraska",
+  "regions": "north-america/us/nebraska",
+  "bbox": "-104.08,39.95,-95.3,43.05",
+  "country": "US"
+ },
+ {
+  "name": "nevada",
+  "regions": "north-america/us/nevada",
+  "bbox": "-120.05,34.94,-113.99,42.05",
+  "country": "US"
+ },
+ {
+  "name": "new-hampshire",
+  "regions": "north-america/us/new-hampshire",
+  "bbox": "-72.6,42.65,-70.68,45.34",
+  "country": "US"
+ },
+ {
+  "name": "new-jersey",
+  "regions": "north-america/us/new-jersey",
+  "bbox": "-75.57,38.89,-73.86,41.41",
+  "country": "US"
+ },
+ {
+  "name": "new-mexico",
+  "regions": "north-america/us/new-mexico",
+  "bbox": "-109.1,31.28,-102.95,37.05",
+  "country": "US"
+ },
+ {
+  "name": "new-york",
+  "regions": "north-america/us/new-york",
+  "bbox": "-79.81,40.47,-71.85,45.06",
+  "country": "US"
+ },
+ {
+  "name": "north-carolina",
+  "regions": "north-america/us/north-carolina",
+  "bbox": "-84.37,33.83,-75.41,36.66",
+  "country": "US"
+ },
+ {
+  "name": "north-dakota",
+  "regions": "north-america/us/north-dakota",
+  "bbox": "-104.08,45.89,-96.51,49.04",
+  "country": "US"
+ },
+ {
+  "name": "ohio",
+  "regions": "north-america/us/ohio",
+  "bbox": "-84.87,38.36,-80.47,42.37",
+  "country": "US"
+ },
+ {
+  "name": "oklahoma",
+  "regions": "north-america/us/oklahoma",
+  "bbox": "-103.05,33.6,-94.39,37.05",
+  "country": "US"
+ },
+ {
+  "name": "oregon",
+  "regions": "north-america/us/oregon",
+  "bbox": "-124.59,41.95,-116.43,46.28",
+  "country": "US"
+ },
+ {
+  "name": "pennsylvania",
+  "regions": "north-america/us/pennsylvania",
+  "bbox": "-80.57,39.67,-74.65,42.59",
+  "country": "US"
+ },
+ {
+  "name": "rhode-island",
+  "regions": "north-america/us/rhode-island",
+  "bbox": "-71.89,41.28,-71.18,42.07",
+  "country": "US"
+ },
+ {
+  "name": "south-carolina",
+  "regions": "north-america/us/south-carolina",
+  "bbox": "-83.41,31.98,-78.51,35.26",
+  "country": "US"
+ },
+ {
+  "name": "south-dakota",
+  "regions": "north-america/us/south-dakota",
+  "bbox": "-104.09,42.46,-96.4,45.99",
+  "country": "US"
+ },
+ {
+  "name": "tennessee",
+  "regions": "north-america/us/tennessee",
+  "bbox": "-90.34,34.94,-81.61,36.74",
+  "country": "US"
+ },
+ {
+  "name": "texas",
+  "regions": "north-america/us/texas",
+  "bbox": "-106.72,25.82,-93.48,36.55",
+  "country": "US"
+ },
+ {
+  "name": "utah",
+  "regions": "north-america/us/utah",
+  "bbox": "-114.09,36.95,-109.0,42.05",
+  "country": "US"
+ },
+ {
+  "name": "vermont",
+  "regions": "north-america/us/vermont",
+  "bbox": "-73.48,42.68,-71.46,45.06",
+  "country": "US"
+ },
+ {
+  "name": "virginia",
+  "regions": "north-america/us/virginia",
+  "bbox": "-83.72,36.5,-75.18,39.5",
+  "country": "US"
+ },
+ {
+  "name": "washington",
+  "regions": "north-america/us/washington",
+  "bbox": "-124.76,45.54,-116.85,49.04",
+  "country": "US"
+ },
+ {
+  "name": "west-virginia",
+  "regions": "north-america/us/west-virginia",
+  "bbox": "-82.67,37.16,-77.68,40.7",
+  "country": "US"
+ },
+ {
+  "name": "wisconsin",
+  "regions": "north-america/us/wisconsin",
+  "bbox": "-92.95,42.44,-86.21,47.36",
+  "country": "US"
+ },
+ {
+  "name": "wyoming",
+  "regions": "north-america/us/wyoming",
+  "bbox": "-111.1,40.95,-103.97,45.05",
   "country": "US"
  }
 ]
