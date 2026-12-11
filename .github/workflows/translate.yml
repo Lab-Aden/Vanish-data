@@ -5,6 +5,9 @@ on:
     paths: [".github/workflows/translate.yml", "scripts/translate/**"]
 permissions:
   contents: write
+env:
+  # Old cmake files in submodules / external projects (CMake 4 refuses them otherwise).
+  CMAKE_POLICY_VERSION_MINIMUM: "3.5"
 jobs:
   registry:
     runs-on: ubuntu-latest
