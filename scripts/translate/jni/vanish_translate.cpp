@@ -43,7 +43,7 @@ using ModelPtr = std::shared_ptr<TranslationModel>;
 
 extern "C" {
 
-JNIEXPORT jlong JNICALL Java_expo_modules_vanishtranslate_Bergamot_load(JNIEnv *env, jclass, jstring yaml) {
+JNIEXPORT jlong JNICALL Java_app_vanish_translate_Bergamot_load(JNIEnv *env, jclass, jstring yaml) {
   try {
     std::lock_guard<std::mutex> g(lock);
     svc();
@@ -56,12 +56,12 @@ JNIEXPORT jlong JNICALL Java_expo_modules_vanishtranslate_Bergamot_load(JNIEnv *
   return 0;
 }
 
-JNIEXPORT void JNICALL Java_expo_modules_vanishtranslate_Bergamot_free(JNIEnv *, jclass, jlong h) {
+JNIEXPORT void JNICALL Java_app_vanish_translate_Bergamot_free(JNIEnv *, jclass, jlong h) {
   std::lock_guard<std::mutex> g(lock);
   delete reinterpret_cast<ModelPtr *>(h);
 }
 
-JNIEXPORT jstring JNICALL Java_expo_modules_vanishtranslate_Bergamot_translate(JNIEnv *env, jclass, jlong first,
+JNIEXPORT jstring JNICALL Java_app_vanish_translate_Bergamot_translate(JNIEnv *env, jclass, jlong first,
                                                                                 jlong second, jstring text,
                                                                                 jboolean html) {
   try {
