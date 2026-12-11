@@ -1,0 +1,14 @@
+[
+ {
+  "name": "prince-edward-island",
+  "regions": "north-america/canada/prince-edward-island",
+  "bbox": "-64.45,45.92,-61.97,47.11",
+  "country": "CA"
+ },
+ {
+  "name": "alabama",
+  "regions": "north-america/us/alabama",
+  "bbox": "-88.54,30.18,-84.87,35.07",
+  "country": "US"
+ }
+]

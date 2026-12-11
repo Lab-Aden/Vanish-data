@@ -1,0 +1,44 @@
+# Builds the directions packs (roads + address search) for every state and
+# province in packs.json, each published as its own "packs-<name>" release.
+name: All region packs
+
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Only these names (space-separated); empty = all"
+        default: ""
+  push:
+    branches: [main]
+    paths: ["packs.json"]
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs:
+      regions: ${{ steps.pick.outputs.regions }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: pick
+        env: { ONLY: "${{ inputs.only }}" }
+        run: |
+          python3 -c "
+          import json, os
+          only = os.environ.get('ONLY','').split()
+          r = [x for x in json.load(open('packs.json')) if not only or x['name'] in only]
+          print('regions=' + json.dumps(r))" >> "$GITHUB_OUTPUT"
+
+  pack:
+    needs: list
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        region: ${{ fromJSON(needs.list.outputs.regions) }}
+    uses: ./.github/workflows/make-packs.yml
+    with:
+      name: ${{ matrix.region.name }}
+      regions: ${{ matrix.region.regions }}
+      bbox: ${{ matrix.region.bbox }}
+      country: ${{ matrix.region.country }}
+    permissions: { contents: write }

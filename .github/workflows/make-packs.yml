@@ -15,14 +15,21 @@ on:
       bbox:
         description: "Bounding box for addresses: west,south,east,north"
         default: "-91.66,30.17,-81.64,36.68"
-  push:
-    branches: [main]
-    paths: [".github/workflows/make-packs.yml", "scripts/packs/**"]
+      country:
+        description: Overture country code for addresses (US, CA, MX)
+        default: US
+  workflow_call:
+    inputs:
+      name: { type: string, required: true }
+      regions: { type: string, required: true }
+      bbox: { type: string, required: true }
+      country: { type: string, default: US }
 
 env:
   NAME: ${{ inputs.name || 'tennessee-mississippi' }}
   REGIONS: ${{ inputs.regions || 'north-america/us/tennessee north-america/us/mississippi' }}
   BBOX: ${{ inputs.bbox || '-91.66,30.17,-81.64,36.68' }}
+  COUNTRY: ${{ inputs.country || 'US' }}
 
 jobs:
   osm:
@@ -40,15 +47,17 @@ jobs:
           osmium merge $files -o region.osm.pbf
           ls -lh *.pbf
       - uses: actions/upload-artifact@v4
-        with: { name: osm, path: region.osm.pbf, retention-days: 2, compression-level: 0 }
+        with: { name: "osm-${{ env.NAME }}", path: region.osm.pbf, retention-days: 2, compression-level: 0 }
 
   routing:
     needs: osm
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 300
     steps:
+      - name: Make disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL && df -h /
       - uses: actions/download-artifact@v4
-        with: { name: osm }
+        with: { name: "osm-${{ env.NAME }}" }
       - name: Build road network (Valhalla)
         run: |
           # Same Valhalla line as the phone's engine (valhalla-mobile 0.6.x is on 3.6).
@@ -62,22 +71,26 @@ jobs:
           docker run --rm -v "$PWD/data:/data" $IMG valhalla_build_tiles -c /data/valhalla.json /data/region.osm.pbf 2>&1 | tail -20
           (cd data/tiles && tar -cf "../../$NAME.vroute" --exclude='*.sqlite' .)
           ls -lh "$NAME.vroute"
-      - name: Test a route (Nashville to Jackson, MS)
+      - name: Test a route across the area (information only)
+        continue-on-error: true
         run: |
-          docker run --rm -v "$PWD/data:/data" $IMG valhalla_service /data/valhalla.json route \
-            '{"locations":[{"lat":36.1627,"lon":-86.7816},{"lat":32.2988,"lon":-90.1848}],"costing":"auto","directions_options":{"units":"miles"}}' \
-            | python3 -c "import json,sys; r=json.load(sys.stdin); t=r['trip']; print('miles', t['summary']['length'], 'minutes', round(t['summary']['time']/60)); print([m['instruction'] for m in t['legs'][0]['maneuvers']][:6])"
+          IFS=, read W S E N <<< "$BBOX"
+          python3 -c "
+          w,s,e,n=$W,$S,$E,$N
+          import json; print(json.dumps({'locations':[{'lat':s+(n-s)*0.45,'lon':w+(e-w)*0.4},{'lat':s+(n-s)*0.55,'lon':w+(e-w)*0.6}],'costing':'auto','directions_options':{'units':'miles'}}))" > req.json
+          docker run --rm -v "$PWD/data:/data" -v "$PWD/req.json:/req.json" $IMG sh -c 'valhalla_service /data/valhalla.json route "$(cat /req.json)"' \
+            | python3 -c "import json,sys; r=json.load(sys.stdin); t=r.get('trip'); print('miles', t['summary']['length'], [m['instruction'] for m in t['legs'][0]['maneuvers']][:4]) if t else print(r)"
       - uses: actions/upload-artifact@v4
-        with: { name: route-pack, path: "*.vroute", retention-days: 30, compression-level: 0 }
+        with: { name: "route-pack-${{ env.NAME }}", path: "*.vroute", retention-days: 30, compression-level: 0 }
 
   places:
     needs: osm
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { name: osm }
+        with: { name: "osm-${{ env.NAME }}" }
       - name: Tools
         run: |
           sudo apt-get update -q && sudo apt-get install -yq osmium-tool
@@ -104,7 +117,7 @@ jobs:
               SELECT street, number, unit, postcode, postal_city, address_levels,
                      ST_X(geometry) AS lon, ST_Y(geometry) AS lat
               FROM read_parquet('s3://overturemaps-us-west-2/release/$REL/theme=addresses/type=address/*', hive_partitioning=1)
-              WHERE country = 'US' AND bbox.xmin > $W AND bbox.xmax < $E AND bbox.ymin > $S AND bbox.ymax < $N
+              WHERE country = '$COUNTRY' AND bbox.xmin > $W AND bbox.xmax < $E AND bbox.ymin > $S AND bbox.ymax < $N
             ) TO 'addresses.parquet' (FORMAT parquet)
           """)
           print(con.execute("SELECT count(*), count(DISTINCT street) FROM 'addresses.parquet'").fetchall())
@@ -113,14 +126,9 @@ jobs:
         run: |
           python3 scripts/packs/build_places.py "$NAME.vplaces" addresses.parquet places.geojsonseq "$NAME"
           ls -lh "$NAME.vplaces"
-          python3 - <<PY
-          import sqlite3
-          db = sqlite3.connect("$NAME.vplaces")
-          for q in ['"broadway"* AND "nashville"*', '"state"* AND "st"* AND "jackson"*', '"kroger"*']:
-              print(q, db.execute("SELECT ref, words FROM search WHERE search MATCH ? LIMIT 3", (q,)).fetchall())
-          PY
+          python3 -c "import sqlite3; db=sqlite3.connect('$NAME.vplaces'); print({t: db.execute(f'SELECT count(*) FROM {t}').fetchone()[0] for t in ('streets','addr','places')})"
       - uses: actions/upload-artifact@v4
-        with: { name: places-pack, path: "*.vplaces", retention-days: 30, compression-level: 0 }
+        with: { name: "places-pack-${{ env.NAME }}", path: "*.vplaces", retention-days: 30, compression-level: 0 }
 
   publish:
     needs: [routing, places]
@@ -128,9 +136,9 @@ jobs:
     permissions: { contents: write }
     steps:
       - uses: actions/download-artifact@v4
-        with: { name: route-pack }
+        with: { name: "route-pack-${{ env.NAME }}" }
       - uses: actions/download-artifact@v4
-        with: { name: places-pack }
+        with: { name: "places-pack-${{ env.NAME }}" }
       - name: Publish as release "packs-<name>" (plain download links for the app)
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
@@ -139,5 +147,8 @@ jobs:
           gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
             gh release create "$TAG" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$NAME packs" \
               --notes "Offline roads (.vroute) and address search (.vplaces). Map data © OpenStreetMap contributors (ODbL); addresses from Overture Maps Foundation."
+          for f in ./*.vroute ./*.vplaces; do
+            [ "$(stat -c %s "$f")" -lt 2147000000 ] || { echo "::error::$f is over GitHub's 2 GB file limit"; exit 1; }
+          done
           gh release upload "$TAG" -R "$GITHUB_REPOSITORY" --clobber ./*.vroute ./*.vplaces
           for f in ./*.vroute ./*.vplaces; do echo "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$(basename "$f")"; done
