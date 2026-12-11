@@ -18,8 +18,8 @@ jobs:
               q = q.strip()
               if not q: continue
               words = q.lower().split()
-              hits = [r for r in rows if all(w in (r["Title"] + " " + r["Authors"] + " " + r["Subjects"]).lower() for w in words)]
+              hits = [r for r in rows if all(w in (r["Title"] + " " + r["Subjects"]).lower() for w in words) and "fiction" not in r["Subjects"].lower() and "poetry" not in r["Subjects"].lower()]
               print("##", q, len(hits))
-              for r in hits[:8]:
+              for r in hits[:12]:
                   print(f'  {r["Text#"]:>6} {r["Title"][:90]!r} | {r["Authors"][:50]} | {r["Subjects"][:80]}')
           PY
