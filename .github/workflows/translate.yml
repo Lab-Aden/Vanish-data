@@ -1,0 +1,82 @@
+name: Translator engine and language packs
+on:
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/translate.yml", "scripts/translate/**"]
+permissions:
+  contents: write
+jobs:
+  registry:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -I scripts/translate/registry.py models.json
+      - uses: actions/upload-artifact@v4
+        with: { name: models, path: models.json }
+
+  arm-test:
+    # Same ARM code path as phones, on a real ARM machine: build and translate.
+    needs: registry
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: models }
+      - name: Get Mozilla's translation engine
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/mozilla/translations moz
+          cd moz && git sparse-checkout set inference
+          git submodule update --init --depth 1 inference/3rd_party/ssplit-cpp inference/marian-fork/src/3rd_party/sentencepiece inference/marian-fork/src/3rd_party/simd_utils inference/marian-fork/src/3rd_party/intgemm
+          git submodule update --init --recursive --depth 1 inference/marian-fork/src/3rd_party/ruy
+          git log -1 --format='%H %ci' | tee ../engine-version.txt
+      - run: sudo apt-get update && sudo apt-get install -y libpcre2-dev cmake ninja-build default-jdk-headless time
+      - name: Build
+        run: |
+          cmake -S scripts/translate/jni -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBERGAMOT_DIR=$PWD/moz/inference -DUSE_MKL=OFF -DCOMPILE_CUDA=OFF -DUSE_FBGEMM=OFF
+          cmake --build build --target vanishtranslate translator-cli
+          ls -la build/libvanishtranslate.so; find build -name translator-cli
+      - name: Translate
+        run: |
+          CLI=$(find build -name translator-cli -type f | head -1)
+          scripts/translate/test.sh models.json en es "$CLI" "Boil the water for one minute before drinking it. The bridge to the north is closed."
+          scripts/translate/test.sh models.json es en "$CLI" "Hierva el agua durante un minuto antes de beberla."
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get Mozilla's translation engine
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/mozilla/translations moz
+          cd moz && git sparse-checkout set inference
+          git submodule update --init --depth 1 inference/3rd_party/ssplit-cpp inference/marian-fork/src/3rd_party/sentencepiece inference/marian-fork/src/3rd_party/simd_utils inference/marian-fork/src/3rd_party/intgemm
+          git submodule update --init --recursive --depth 1 inference/marian-fork/src/3rd_party/ruy
+          git log -1 --format='%H %ci' | tee ../engine-version.txt
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build
+      - name: Build for Android (arm64)
+        run: |
+          NDK=$ANDROID_NDK_LATEST_HOME
+          cmake -S scripts/translate/jni -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_TOOLCHAIN_FILE=$NDK/build/cmake/android.toolchain.cmake -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-26 \
+            -DANDROID_STL=c++_shared -DBERGAMOT_DIR=$PWD/moz/inference -DUSE_MKL=OFF -DCOMPILE_CUDA=OFF -DUSE_FBGEMM=OFF \
+            -DBUILD_ARCH=armv8-a -DSSPLIT_USE_INTERNAL_PCRE2=ON -DUSE_SENTENCEPIECE=ON -DCOMPILE_LIBRARY_ONLY=ON
+          cmake --build build --target vanishtranslate
+          $NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip --strip-unneeded build/libvanishtranslate.so
+          ls -la build/libvanishtranslate.so
+          $NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf -d build/libvanishtranslate.so | grep NEEDED
+          mkdir out && cp build/libvanishtranslate.so out/ && cp engine-version.txt out/
+      - uses: actions/upload-artifact@v4
+        with: { name: android-lib, path: out }
+
+  publish:
+    needs: [registry, arm-test, android]
+    runs-on: ubuntu-latest
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: dl }
+      - name: Upload engine + model list to release "translate"
+        run: |
+          gh release view translate >/dev/null 2>&1 || gh release create translate --title "Translator engine and language packs" --notes "Mozilla Firefox Translations models (MPL-2.0) and engine (Bergamot, MPL-2.0) for Vanish."
+          gh release upload translate dl/android-lib/libvanishtranslate.so dl/models/models.json --clobber
