@@ -1,6 +1,14 @@
 cmake_minimum_required(VERSION 3.16)
 project(vanishtranslate CXX C)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+if(CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|arm")
+  # marian-fork sets these only inside its own folder, but its headers need them everywhere.
+  add_compile_definitions(ARM FMA SSE)
+  add_compile_options(-flax-vector-conversions "SHELL:-include fenv.h")
+endif()
+if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+  add_compile_options(-Wno-enum-constexpr-conversion)
+endif()
 # Mozilla's translation engine (inference/ from github.com/mozilla/translations), checked out next to this file.
 add_subdirectory(${BERGAMOT_DIR} bergamot)
 add_library(vanishtranslate SHARED vanish_translate.cpp)
