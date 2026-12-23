@@ -18,6 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:
+      fail-fast: false
       matrix:
         region: [us, canada, mexico]
     steps:
@@ -27,7 +28,7 @@ jobs:
         env: { REGION: "${{ matrix.region }}" }
         run: |
           sudo apt-get update -q && sudo apt-get install -yq osmium-tool
-          curl -sSfL --retry 8 --retry-all-errors --retry-delay 30 -o full.osm.pbf "https://download.geofabrik.de/north-america/$REGION-latest.osm.pbf"
+          curl -sSfL --retry 40 --retry-all-errors --retry-delay 60 -o full.osm.pbf "https://download.geofabrik.de/north-america/$REGION-latest.osm.pbf"
           osmium tags-filter full.osm.pbf \
             w/highway=motorway,motorway_link,trunk,trunk_link,primary,primary_link,secondary,secondary_link \
             w/route=ferry r/type=restriction -o "$REGION.osm.pbf"
