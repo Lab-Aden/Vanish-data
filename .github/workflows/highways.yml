@@ -1,0 +1,72 @@
+# Builds north-america-highways.vroute: only the main roads of the US, Canada and Mexico.
+# The app uses it for the long middle part of trips that cross state lines, so it
+# doesn't need the full road network of every state on the way.
+name: Make highways pack
+
+on:
+  workflow_dispatch:
+  push:
+    paths: [.github/workflows/highways.yml]
+
+concurrency: highways-pack
+
+env:
+  NAME: north-america-highways
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      matrix:
+        region: [us, canada, mexico]
+    steps:
+      - name: Make disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL && df -h /
+      - name: Keep only main roads and ferries
+        env: { REGION: "${{ matrix.region }}" }
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq osmium-tool
+          curl -sSfL --retry 8 --retry-all-errors --retry-delay 30 -o full.osm.pbf "https://download.geofabrik.de/north-america/$REGION-latest.osm.pbf"
+          osmium tags-filter full.osm.pbf \
+            w/highway=motorway,motorway_link,trunk,trunk_link,primary,primary_link,secondary,secondary_link \
+            w/route=ferry r/type=restriction -o "$REGION.osm.pbf"
+          ls -lh *.pbf
+      - uses: actions/upload-artifact@v4
+        with: { name: "highways-${{ matrix.region }}", path: "${{ matrix.region }}.osm.pbf", retention-days: 2, compression-level: 0 }
+
+  build:
+    needs: extract
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { pattern: "highways-*", merge-multiple: true }
+      - name: Build road network (Valhalla)
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq osmium-tool
+          # Same Valhalla version as make-packs.yml and the phone's engine.
+          IMG=ghcr.io/valhalla/valhalla:3.6.3
+          mkdir -p data/tiles
+          osmium merge us.osm.pbf canada.osm.pbf mexico.osm.pbf -o data/region.osm.pbf
+          docker run --rm -v "$PWD/data:/data" $IMG valhalla_build_config \
+            --mjolnir-tile-dir /data/tiles --mjolnir-timezone /data/tiles/timezones.sqlite \
+            --mjolnir-admin /data/tiles/admins.sqlite > data/valhalla.json
+          docker run --rm -v "$PWD/data:/data" $IMG valhalla_build_tiles -c /data/valhalla.json /data/region.osm.pbf 2>&1 | tail -20
+          (cd data/tiles && tar -cf "../../$NAME.vroute" --exclude='*.sqlite' .)
+          ls -lh "$NAME.vroute"
+          echo "IMG=$IMG" >> $GITHUB_ENV
+      - name: Check a long route (Nashville to Denver)
+        run: |
+          docker run --rm -v "$PWD/data:/data" $IMG valhalla_service /data/valhalla.json route \
+            '{"locations":[{"lat":36.16,"lon":-86.78},{"lat":39.7392,"lon":-104.9903}],"costing":"auto","directions_options":{"units":"miles"}}' > out.json
+          python3 -c "import json; m=json.load(open('out.json'))['trip']['summary']['length']; print('miles', m); assert 1050 < m < 1350"
+      - name: Publish as its own release
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          [ "$(stat -c %s "$NAME.vroute")" -lt 2147000000 ] || { echo "::error::over GitHub's 2 GB file limit"; exit 1; }
+          gh release view packs-highways -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create packs-highways -R "$GITHUB_REPOSITORY" --prerelease --title "Highways pack" \
+              --notes "Main roads of the US, Canada and Mexico for long trips. Map data © OpenStreetMap contributors (ODbL)."
+          gh release upload packs-highways -R "$GITHUB_REPOSITORY" --clobber "$NAME.vroute"
