@@ -14,27 +14,40 @@ env:
   NAME: north-america-highways
 
 jobs:
-  extract:
+  list:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    outputs: { packs: "${{ steps.p.outputs.packs }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: echo "packs=$(jq -c '[.[] | {name, regions}]' packs.json)" >> "$GITHUB_OUTPUT"
+
+  # One small job per state or province: the map data site refuses some of GitHub's
+  # machines, and then only that region has to be run again (on another machine).
+  extract:
+    needs: list
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
     strategy:
       fail-fast: false
+      max-parallel: 12
       matrix:
-        region: [us, canada, mexico]
+        pack: ${{ fromJson(needs.list.outputs.packs) }}
     steps:
-      - name: Make disk space
-        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL && df -h /
       - name: Keep only main roads and ferries
-        env: { REGION: "${{ matrix.region }}" }
+        env: { NAME: "${{ matrix.pack.name }}", REGIONS: "${{ matrix.pack.regions }}" }
         run: |
           sudo apt-get update -q && sudo apt-get install -yq osmium-tool
-          curl -sSfL --retry 40 --retry-all-errors --retry-delay 60 -o full.osm.pbf "https://download.geofabrik.de/north-america/$REGION-latest.osm.pbf"
-          osmium tags-filter full.osm.pbf \
-            w/highway=motorway,motorway_link,trunk,trunk_link,primary,primary_link,secondary,secondary_link \
-            w/route=ferry r/type=restriction -o "$REGION.osm.pbf"
-          ls -lh *.pbf
+          mkdir out
+          for r in $REGIONS; do
+            curl -sSfL --connect-timeout 20 --retry 4 --retry-all-errors --retry-delay 20 -o full.osm.pbf "https://download.geofabrik.de/$r-latest.osm.pbf"
+            osmium tags-filter full.osm.pbf \
+              w/highway=motorway,motorway_link,trunk,trunk_link,primary,primary_link,secondary,secondary_link \
+              w/route=ferry r/type=restriction -o "out/$(basename "$r").osm.pbf"
+          done
+          ls -lh full.osm.pbf out
       - uses: actions/upload-artifact@v4
-        with: { name: "highways-${{ matrix.region }}", path: "${{ matrix.region }}.osm.pbf", retention-days: 2, compression-level: 0 }
+        with: { name: "highways-${{ matrix.pack.name }}", path: out/*.osm.pbf, retention-days: 5, compression-level: 0 }
 
   build:
     needs: extract
@@ -43,14 +56,14 @@ jobs:
     permissions: { contents: write }
     steps:
       - uses: actions/download-artifact@v4
-        with: { pattern: "highways-*", merge-multiple: true }
+        with: { pattern: "highways-*", merge-multiple: true, path: parts }
       - name: Build road network (Valhalla)
         run: |
           sudo apt-get update -q && sudo apt-get install -yq osmium-tool
           # Same Valhalla version as make-packs.yml and the phone's engine.
           IMG=ghcr.io/valhalla/valhalla:3.6.3
           mkdir -p data/tiles
-          osmium merge us.osm.pbf canada.osm.pbf mexico.osm.pbf -o data/region.osm.pbf
+          osmium merge parts/*.osm.pbf -o data/region.osm.pbf
           docker run --rm -v "$PWD/data:/data" $IMG valhalla_build_config \
             --mjolnir-tile-dir /data/tiles --mjolnir-timezone /data/tiles/timezones.sqlite \
             --mjolnir-admin /data/tiles/admins.sqlite > data/valhalla.json
