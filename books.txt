@@ -141,5 +141,4 @@ keep-vinegar.epub https://www.gutenberg.org/cache/epub/72394/pg72394-images-3.ep
 bush-ax-manual.pdf https://www.fs.usda.gov/t-d/pubs/pdfpubs/pdf18232812P/1823-2812P_AxManual_508_10-21-20c_150dpi.pdf https://fs.usda.gov/t-d/pubs/pdfpubs/pdf18232812P/1823-2812P_AxManual_508_10-21-20c_150dpi.pdf https://fs.usda.gov/t-d/pubs/pdfpubs/pdf99232823/pdf99232823Pdpi300.pdf
 bush-crosscut-saw.pdf https://www.fs.usda.gov/t-d/pubs/pdfpubs/pdf77712508/pdf77712508dpi300.pdf https://www.fs.usda.gov/t-d/pubs/pdfpubs/pdf77712508/pdf77712508dpi72.pdf
 build-field-sanitation.pdf https://archive.org/download/MManuals/Fm21-10UsArmyFieldHygeineSanitation.pdf
-farm-ponds.pdf https://www.nrcs.usda.gov/sites/default/files/2022-09/Ponds%20%E2%80%94%20Planning%2C%20Design%2C%20Construction.pdf https://webarchive.library.unt.edu/web/20170108170427/https://www.nrcs.usda.gov/Internet/FSE_DOCUMENTS/nrcs141p2_015417.pdf
 aid-water-disinfection.pdf https://19january2021snapshot.epa.gov/sites/static/files/2017-09/documents/emergency_disinfection_of_drinking_water_sept2017.pdf
