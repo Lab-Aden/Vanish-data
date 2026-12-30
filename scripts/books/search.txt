@@ -1,44 +1,100 @@
-fishing
-fly fishing
-angling
-hunting
-camp cookery
-woodcraft
-edible plants
-wild plants
-weeds medicine
-uses of plants indians
-nature's garden blanchan
-field book wild flowers
-drying
-smoking meat
-sausage
-curing
+gardening
+vegetable gardening
+vegetables
+farm
+farming
+agriculture handbooks
+soils
+fertilizers
+manures
+compost
+crops
+corn
+potatoes
+beans
+wheat
+irrigation
+drainage
+dry farming
+fruit growing
+orchard
+pruning
+grafting
+berries
+grape
+nuts
+greenhouses
+hotbeds
+insect pests
 poultry
-chickens
+ducks
+rabbits
 goats
-dairy
-cheese making
-butter making
-sheep
-seed
-forge
-smithing
-iron work
-tinsmith
-first aid
-emergencies
-ambulance
-accidents
-nursing
-domestic medicine
-dentistry
-leather work
-harness
-basket
-pottery
-candle
-spinning
-weaving
-well digging
+horses
+mules
+cattle
+swine
+bee culture
+fences
+farm buildings
+barns
+farm mechanics
+root cellars
+ice houses
+cabins
+log cabin
+camping
+woodcraft
+outdoor life
+wilderness survival
+tracking
+animal tracks
+trees identification
+canoes
+snowshoes
+packing
+axes
+sharpening
+rope
+knots
+signals
+weather
+stars
+tents
+adobe
+concrete
+masonry
+carpentry
+plumbing
+sanitation
+sewage
 water supply
+wells
+windmills
+water wheels
+steam engines
+gasoline engines
+sewing
+knitting
+dyes
+shoes
+hand tools
+bread
+cookery outdoor
+cookery economical
+maple sugar
+cider
+vinegar
+wine making
+midwifery
+obstetrics
+infants care
+veterinary
+medicine popular
+hygiene
+fishing nets
+fish culture
+fur
+radio
+wireless
+telegraph
