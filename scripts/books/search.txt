@@ -1,120 +1,42 @@
-farmers' bulletin
-united states department of agriculture
-storing vegetables
-root vegetables storage
-home storage
-sweet potato
-peanuts
-tomatoes
-onions
-squash
-seed saving
-plant propagation
-cover crops
-clover
-hay
-silos
-pasture
-beekeeping
-incubation
-turkeys
-geese
-dairying
-milk
-goat
-rabbit
-pigeons
-horseshoeing
-horses training
-harness
-scouts handbook
-girl scouts
-scouting
-camp cooking
-outdoor cooking
-trail
-mountaineering
-fire making
-firewood
-fuel wood
-indian crafts
-primitive
-flint
-stone implements
-archery
-wood-carving
-boat building
-boats construction
-canoeing
-swimming
-drowning
-life-saving
-snow
-trapping
-tanning
-taxidermy
-moccasins
-ferns
-wild fruits
-weeds
-poisonous plants
-trees
-forestry
-sawmill
-lumber
-fireplaces
-chimneys
-stoves
-heating
-lighting
-lamps
-bricks
-cement
-painting whitewash
-rats
-mosquitoes
-flies
-lice
-disinfection
-water purification
-cisterns
-hydraulic ram
-pumps
-civil defense
-emergency
-earthquake
-fallout
-survival
-dugouts
-sod houses
-pioneer life
-household recipes
-receipts
-herbs
-cooking wild
-game cooking
-fish cooking
-salting
-smoked
-sauerkraut
-jelly
-dehydration
-sugar making
-sorghum
-honey
-yeast
-telegraphy
-semaphore
-navigation
-compass
-surveying
-map reading
-weights measures
-toothache
-teeth care
-eye
-fractures
-bandaging
-wounds
-fever
-pregnancy
+deer
+deer hunting
+still hunting
+big game
+elk
+moose
+bear hunting
+wild turkey
+squirrel
+rabbit hunting
+raccoon
+duck shooting
+wild fowl
+grouse
+quail
+shooting
+shotgun
+rifle
+marksmanship
+hunting dogs
+hunting guns
+hunter
+butchering
+slaughtering
+meat
+meat cutting
+beef
+pork
+lamb
+venison
+game
+skinning
+storage batteries
+batteries
+electric wiring
+electricity farm
+electric lighting
+dynamo
+water power
+wind power
+solar
+generators electric
