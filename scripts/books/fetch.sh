@@ -21,6 +21,8 @@ for u in "$@"; do
       *.pdf)
         if [ "$(head -c 4 "$f")" = "%PDF" ]; then
           title=$(pdftotext -l 3 "$f" - 2>/dev/null | tr -s '[:space:]' ' ' | cut -c1-200)
+          # Government manuals sometimes borrow copyrighted pages; print any hint of that for a person to check.
+          pdftotext "$f" - 2>/dev/null | tr -s '[:space:]' ' ' | grep -oiE '.{80}(copyright|with permission|reprinted).{80}' | head -5 | sed "s/^/CHECK RIGHTS $name: /"
           echo "OK   $name  $(stat -c %s "$f") bytes  from $u  | $title | $(pdfinfo "$f" 2>/dev/null | grep Pages)"; exit 0
         fi ;;
     esac

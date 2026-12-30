@@ -1,8 +1,0 @@
-name: Probe book sources
-on: { push: { paths: [".github/workflows/probe.yml"] } }
-jobs:
-  probe:
-    runs-on: ubuntu-latest
-    steps:
-      - run: curl -s https://archive.org/metadata/NEETSModules | jq -r '"A \(.metadata.licenseurl)", (.files[]|select(.name|test("0[1-7] .*pdf$"))|"A [\(.name)] \(.size)")'
-      - run: curl -sL https://www.gutenberg.org/cache/epub/49512/pg49512.txt | head -c 1500 | tr -s '[:space:]' ' ' | sed 's/^/A /'
