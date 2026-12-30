@@ -1,7 +1,7 @@
 # Keeps a copy of every survival book (public-domain government manuals and
 # Project Gutenberg ebooks) in the "books" release, so Vanish doesn't depend on
 # outside servers. books.txt: <asset name> <source URL> [more source URLs...]
-# Books already in the release are left alone. To replace one, delete its asset first.
+# Books already in the release are left alone. To replace some, name them in "redo" on a manual run.
 # On other branches this only checks new books; it publishes from main, or from a
 # manual run with "publish" ticked.
 name: Mirror books
@@ -10,14 +10,15 @@ on:
   workflow_dispatch:
     inputs:
       publish: { type: boolean, default: false, description: "Add the new books to the release" }
+      redo: { type: string, default: "", description: "Books to fetch again and replace, separated by spaces" }
   push:
-    paths: [".github/workflows/mirror-books.yml", "scripts/books/fetch.sh", "books.txt"]
+    paths: [".github/workflows/mirror-books.yml", "scripts/books/fetch.sh", "scripts/books/restore_images.py", "books.txt"]
 
 jobs:
   mirror:
     runs-on: ubuntu-latest
     permissions: { contents: write }
-    env: { GH_TOKEN: "${{ github.token }}" }
+    env: { GH_TOKEN: "${{ github.token }}", REDO: "${{ inputs.redo }}" }
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils >/dev/null
@@ -25,6 +26,7 @@ jobs:
         run: |
           mkdir out
           gh release view books -R "$GITHUB_REPOSITORY" --json assets -q '.assets[].name' > have.txt || : > have.txt
+          for b in $REDO; do grep -vxF "$b" have.txt > keep.txt || :; mv keep.txt have.txt; done
           awk 'NR==FNR { have[$1] = 1; next } NF && !($1 in have)' have.txt books.txt > new.txt
           xargs -r -P 6 -L 1 scripts/books/fetch.sh < new.txt
           ls -la out
@@ -34,6 +36,6 @@ jobs:
           gh release view books -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
             gh release create books -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Survival books & manuals" \
               --notes "Public-domain US government manuals and Project Gutenberg ebooks (gutenberg.org), mirrored for the Vanish app."
-          if [ -n "$(ls -A out)" ]; then gh release upload books -R "$GITHUB_REPOSITORY" out/*; fi
+          if [ -n "$(ls -A out)" ]; then gh release upload books -R "$GITHUB_REPOSITORY" --clobber out/*; fi
       - name: Every new book was found
         run: '[ ! -e missing ]'

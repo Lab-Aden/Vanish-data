@@ -14,7 +14,10 @@ for u in "$@"; do
         if [ -n "$opf" ] && [[ "$rights" != "Public domain in the USA"* ]]; then
           echo "NOT PUBLIC DOMAIN $name: $rights"; break
         fi
-        if [ -n "$opf" ]; then echo "OK   $name  $(stat -c %s "$f") bytes  from $u  | $title | $rights"; exit 0; fi ;;
+        if [ -n "$opf" ]; then
+          python3 scripts/books/restore_images.py "$f" || echo "SOME PICTURES MISSING $name"
+          echo "OK   $name  $(stat -c %s "$f") bytes  from $u  | $title | $rights"; exit 0
+        fi ;;
       *.pdf)
         if [ "$(head -c 4 "$f")" = "%PDF" ]; then
           title=$(pdftotext -l 3 "$f" - 2>/dev/null | tr -s '[:space:]' ' ' | cut -c1-200)
