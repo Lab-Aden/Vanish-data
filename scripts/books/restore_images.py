@@ -38,7 +38,7 @@ def main(path):
               for s in re.findall(r'(?:src|href)\s*=\s*["\']([^"\']+\.(?:jpe?g|png|gif))["\']', page, re.I)}
 
     def fetch(k):
-        src = by_key.get(key(k)) or (k.replace("images_", "images/", 1) if k.startswith("images_") else None)
+        src = by_key.get(key(k)) or by_key.get(re.sub(r"_\d+$", "", k)) or (k.replace("images_", "images/", 1) if k.startswith("images_") else None)
         data = get(urljoin(source, src)) if src else None
         ok = data and data[:3] in (b"\xff\xd8\xff", b"\x89PN", b"GIF")
         return k, data if ok else None
