@@ -1,30 +1,37 @@
 # Keeps a copy of every survival book (public-domain government manuals and
 # Project Gutenberg ebooks) in the "books" release, so Vanish doesn't depend on
 # outside servers. books.txt: <asset name> <source URL> [more source URLs...]
+# Books already in the release are left alone. To replace one, delete its asset first.
+# On other branches this only checks new books; it publishes from main, or from a
+# manual run with "publish" ticked.
 name: Mirror books
 
 on:
   workflow_dispatch:
+    inputs:
+      publish: { type: boolean, default: false, description: "Add the new books to the release" }
   push:
-    branches: [main]
     paths: [".github/workflows/mirror-books.yml", "books.txt"]
 
 jobs:
   mirror:
     runs-on: ubuntu-latest
     permissions: { contents: write }
+    env: { GH_TOKEN: "${{ github.token }}" }
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils >/dev/null
-      - name: Download each book from the first source that works
+      - name: Download each new book from the first source that works
         run: |
           mkdir out
           missing=0
+          gh release view books -R "$GITHUB_REPOSITORY" --json assets -q '.assets[].name' > have.txt || : > have.txt
           while read -r name urls; do
             [ -z "$name" ] && continue
+            grep -qxF "$name" have.txt && continue
             ok=0
             for u in $urls; do
-              if curl -fsSL --retry 3 -A "Mozilla/5.0 (Android 12; Mobile)" -o "out/$name" "$u"; then
+              if curl -fsSL --retry 3 --max-time 180 -A "Mozilla/5.0 (Android 12; Mobile)" -o "out/$name" "$u"; then
                 magic=$(head -c 4 "out/$name")
                 case "$name" in
                   *.pdf) [ "$magic" = "%PDF" ] && ok=1 ;;
@@ -33,10 +40,15 @@ jobs:
               fi
               if [ $ok = 1 ]; then
                 case "$name" in
-                  *.epub) title=$(unzip -p "out/$name" '*.opf' 2>/dev/null | grep -o '<dc:title[^>]*>[^<]*' | head -1 | sed 's/.*>//') ;;
-                  *.pdf) title=$(pdftotext -l 3 "out/$name" - 2>/dev/null | tr -s '[:space:]' ' ' | cut -c1-120) ;;
+                  *.epub)
+                    opf=$(unzip -p "out/$name" '*.opf' 2>/dev/null)
+                    title=$(grep -o '<dc:title[^>]*>[^<]*' <<<"$opf" | head -1 | sed 's/.*>//')
+                    rights=$(grep -o '<dc:rights[^>]*>[^<]*' <<<"$opf" | head -1 | sed 's/.*>//')
+                    # A few Gutenberg books are still copyrighted; those can't go in the app.
+                    if [[ "$rights" != "Public domain in the USA"* ]]; then ok=0; echo "NOT PUBLIC DOMAIN $name: $rights"; break; fi ;;
+                  *.pdf) title=$(pdftotext -l 3 "out/$name" - 2>/dev/null | tr -s '[:space:]' ' ' | cut -c1-200); rights="$(pdfinfo "out/$name" 2>/dev/null | grep Pages)" ;;
                 esac
-                echo "OK   $name  $(stat -c %s "out/$name") bytes  from $u  | $title"; break
+                echo "OK   $name  $(stat -c %s "out/$name") bytes  from $u  | $title | $rights"; break
               fi
               echo "skip $name  $u"
             done
@@ -45,10 +57,10 @@ jobs:
           ls -la out
           echo "missing=$missing" >> "$GITHUB_ENV"
       - name: Publish to the "books" release
-        env: { GH_TOKEN: "${{ github.token }}" }
+        if: github.ref == 'refs/heads/main' || inputs.publish
         run: |
           gh release view books -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
             gh release create books -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Survival books & manuals" \
               --notes "Public-domain US government manuals and Project Gutenberg ebooks (gutenberg.org), mirrored for the Vanish app."
-          gh release upload books -R "$GITHUB_REPOSITORY" --clobber out/*
-          [ "$missing" = 0 ]
+          if [ -n "$(ls -A out)" ]; then gh release upload books -R "$GITHUB_REPOSITORY" out/*; fi
+      - run: '[ "$missing" = 0 ]'
