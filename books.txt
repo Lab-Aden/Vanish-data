@@ -155,4 +155,4 @@ power-farm-water.epub https://www.gutenberg.org/cache/epub/62117/pg62117-images-
 power-auto-battery.epub https://www.gutenberg.org/cache/epub/29718/pg29718-images-3.epub
 hunt-still-hunter.pdf https://archive.org/download/stillhunter00vandiala/stillhunter00vandiala.pdf https://archive.org/download/stillhunter00vandrich/stillhunter00vandrich.pdf
 power-army-electrical.pdf https://archive.org/download/ost-military-doctrine-fm5_424/fm5_424.pdf
-power-army-batteries.pdf https://archive.org/download/tm-9-6140-200-14-maintenance-manual-for-lead-acid-storage-batteries-1998/TM%209%206140%20200%2014%20Maintenance%20Manual%20For%20Lead%20Acid%20Storage%20Batteries%201998.pdf https://archive.org/download/tm-9-6140-200-14-maintenance-manual-for-lead-acid-storage-batteries-1998/TM%209%206140%20200%2014%20Maintenance%20Manual%20For%20Lead%20Acid%20Storage%20Batteries%20%201998.pdf
+power-army-batteries.pdf https://archive.org/download/tm-9-6140-200-14-maintenance-manual-for-lead-acid-storage-batteries-1998/TM9-6140-200-14Maintenance_manual_for_lead-acid_storage_batteries_1998.pdf

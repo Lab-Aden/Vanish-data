@@ -1,7 +1,0 @@
-name: Probe book sources
-on: { push: { paths: [".github/workflows/probe.yml"] } }
-jobs:
-  probe:
-    runs-on: ubuntu-latest
-    steps:
-      - run: curl -s https://archive.org/metadata/tm-9-6140-200-14-maintenance-manual-for-lead-acid-storage-batteries-1998 | jq -r '"A \(.metadata.licenseurl)", (.files[]|"A [\(.name)] \(.size)")'
