@@ -1,0 +1,20 @@
+# Temporary: a small piece of base map to check the hills and water layers against.
+name: Terrain test map
+on:
+  push:
+    branches: [claude/project-thread-nkacxm]
+    paths: [".github/workflows/terrain-test-map.yml"]
+permissions: { contents: write }
+jobs:
+  cut:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release download --repo protomaps/go-pmtiles --pattern '*Linux_x86_64.tar.gz' --output pmtiles.tgz
+          tar xzf pmtiles.tgz pmtiles
+          key=$(curl -s https://build-metadata.protomaps.dev/builds.json | python3 -c "import json,sys; print(sorted(b['key'] for b in json.load(sys.stdin) if b['key'].endswith('.pmtiles'))[-1])")
+          ./pmtiles extract "https://build.protomaps.com/$key" smokies.pmtiles --bbox=-84.1,35.4,-83.2,35.9 --maxzoom=15
+          ls -l smokies.pmtiles
+          gh release create terrain-test smokies.pmtiles -R "$GITHUB_REPOSITORY" --prerelease --title "Test map (temporary)" --notes "Map data (c) OpenStreetMap contributors."
