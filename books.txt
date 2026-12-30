@@ -142,3 +142,17 @@ bush-ax-manual.pdf https://www.fs.usda.gov/t-d/pubs/pdfpubs/pdf18232812P/1823-28
 bush-crosscut-saw.pdf https://www.fs.usda.gov/t-d/pubs/pdfpubs/pdf77712508/pdf77712508dpi300.pdf https://www.fs.usda.gov/t-d/pubs/pdfpubs/pdf77712508/pdf77712508dpi72.pdf
 build-field-sanitation.pdf https://archive.org/download/MManuals/Fm21-10UsArmyFieldHygeineSanitation.pdf
 aid-water-disinfection.pdf https://19january2021snapshot.epa.gov/sites/static/files/2017-09/documents/emergency_disinfection_of_drinking_water_sept2017.pdf
+hunt-turkey.epub https://www.gutenberg.org/cache/epub/46542/pg46542-images-3.epub
+hunt-dogs.epub https://www.gutenberg.org/cache/epub/34259/pg34259-images-3.epub
+hunt-shotgun.epub https://www.gutenberg.org/cache/epub/79480/pg79480-images-3.epub
+hunt-bees.epub https://www.gutenberg.org/cache/epub/34044/pg34044-images-3.epub
+hunt-ducks-id.epub https://www.gutenberg.org/cache/epub/18884/pg18884-images-3.epub
+meat-beef.epub https://www.gutenberg.org/cache/epub/62848/pg62848-images-3.epub
+meat-pork.epub https://www.gutenberg.org/cache/epub/62859/pg62859-images-3.epub
+meat-lamb.epub https://www.gutenberg.org/cache/epub/62838/pg62838-images-3.epub
+power-farm-electricity.epub https://www.gutenberg.org/cache/epub/27257/pg27257-images-3.epub
+power-farm-water.epub https://www.gutenberg.org/cache/epub/62117/pg62117-images-3.epub
+power-auto-battery.epub https://www.gutenberg.org/cache/epub/29718/pg29718-images-3.epub
+hunt-still-hunter.pdf https://archive.org/download/stillhunter00vandiala/stillhunter00vandiala.pdf https://archive.org/download/stillhunter00vandrich/stillhunter00vandrich.pdf
+power-army-electrical.pdf https://archive.org/download/ost-military-doctrine-fm5_424/fm5_424.pdf
+power-army-batteries.pdf https://archive.org/download/tm-9-6140-200-14-maintenance-manual-for-lead-acid-storage-batteries-1998/TM%209%206140%20200%2014%20Maintenance%20Manual%20For%20Lead%20Acid%20Storage%20Batteries%201998.pdf https://archive.org/download/tm-9-6140-200-14-maintenance-manual-for-lead-acid-storage-batteries-1998/TM%209%206140%20200%2014%20Maintenance%20Manual%20For%20Lead%20Acid%20Storage%20Batteries%20%201998.pdf
