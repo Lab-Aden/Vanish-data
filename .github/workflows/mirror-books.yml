@@ -11,7 +11,7 @@ on:
     inputs:
       publish: { type: boolean, default: false, description: "Add the new books to the release" }
   push:
-    paths: [".github/workflows/mirror-books.yml", "books.txt"]
+    paths: [".github/workflows/mirror-books.yml", "scripts/books/fetch.sh", "books.txt"]
 
 jobs:
   mirror:
@@ -24,38 +24,10 @@ jobs:
       - name: Download each new book from the first source that works
         run: |
           mkdir out
-          missing=0
           gh release view books -R "$GITHUB_REPOSITORY" --json assets -q '.assets[].name' > have.txt || : > have.txt
-          while read -r name urls; do
-            [ -z "$name" ] && continue
-            grep -qxF "$name" have.txt && continue
-            ok=0
-            for u in $urls; do
-              if curl -fsSL --retry 3 --max-time 180 -A "Mozilla/5.0 (Android 12; Mobile)" -o "out/$name" "$u"; then
-                magic=$(head -c 4 "out/$name")
-                case "$name" in
-                  *.pdf) [ "$magic" = "%PDF" ] && ok=1 ;;
-                  *.epub) [ "${magic:0:2}" = "PK" ] && ok=1 ;;
-                esac
-              fi
-              if [ $ok = 1 ]; then
-                case "$name" in
-                  *.epub)
-                    opf=$(unzip -p "out/$name" '*.opf' 2>/dev/null)
-                    title=$(grep -o '<dc:title[^>]*>[^<]*' <<<"$opf" | head -1 | sed 's/.*>//')
-                    rights=$(grep -o '<dc:rights[^>]*>[^<]*' <<<"$opf" | head -1 | sed 's/.*>//')
-                    # A few Gutenberg books are still copyrighted; those can't go in the app.
-                    if [[ "$rights" != "Public domain in the USA"* ]]; then ok=0; echo "NOT PUBLIC DOMAIN $name: $rights"; break; fi ;;
-                  *.pdf) title=$(pdftotext -l 3 "out/$name" - 2>/dev/null | tr -s '[:space:]' ' ' | cut -c1-200); rights="$(pdfinfo "out/$name" 2>/dev/null | grep Pages)" ;;
-                esac
-                echo "OK   $name  $(stat -c %s "out/$name") bytes  from $u  | $title | $rights"; break
-              fi
-              echo "skip $name  $u"
-            done
-            [ $ok = 1 ] || { echo "MISSING $name"; rm -f "out/$name"; missing=1; }
-          done < books.txt
+          awk 'NR==FNR { have[$1] = 1; next } NF && !($1 in have)' have.txt books.txt > new.txt
+          xargs -r -P 6 -L 1 scripts/books/fetch.sh < new.txt
           ls -la out
-          echo "missing=$missing" >> "$GITHUB_ENV"
       - name: Publish to the "books" release
         if: github.ref == 'refs/heads/main' || inputs.publish
         run: |
@@ -63,4 +35,5 @@ jobs:
             gh release create books -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Survival books & manuals" \
               --notes "Public-domain US government manuals and Project Gutenberg ebooks (gutenberg.org), mirrored for the Vanish app."
           if [ -n "$(ls -A out)" ]; then gh release upload books -R "$GITHUB_REPOSITORY" out/*; fi
-      - run: '[ "$missing" = 0 ]'
+      - name: Every new book was found
+        run: '[ ! -e missing ]'
