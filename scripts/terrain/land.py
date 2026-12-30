@@ -52,12 +52,13 @@ def main():
     ids = sorted(ask(where=where, returnIdsOnly="true")["objectIds"] or [])
     print("areas in the database:", len(ids))
     assert ids, "no public land came back"
-    kept = got = 0
+    kept = got = empty = 0
     with open(out, "w") as f, open(labels, "w") as lf:
         queue = [ids[i:i + 100] for i in range(0, len(ids), 100)]
         while queue:
             chunk = queue.pop(0)
-            r = ask(objectIds=",".join(map(str, chunk)), outSR=4326, f="geojson", geometryPrecision=5, maxAllowableOffset=0.00005,
+            r = ask(objectIds=",".join(map(str, chunk)), outSR=4326, f="geojson", geometryPrecision=5,  # (asking it to simplify returns no shapes at all)
+                   
                     outFields="Category,Own_Type,Mang_Type,Mang_Name,Loc_Mang,Unit_Nm,Loc_Nm,Pub_Access,GIS_AcreD")
             feats = r["features"]
             if len(feats) < len(chunk):  # the service cuts long answers short
@@ -69,7 +70,10 @@ def main():
             got += len(feats)
             for x in feats:
                 p = x["properties"]
-                if not x["geometry"] or not keep(p):
+                if not x["geometry"]:
+                    empty += 1
+                    continue
+                if not keep(p):
                     continue
                 tribal = p["Own_Type"] == "TRIB" or p["Mang_Type"] == "TRIB"
                 military = p["Mang_Name"] == "DOD"
@@ -91,7 +95,8 @@ def main():
                     lf.write(json.dumps({"type": "Feature", "properties": {"name": name, "access": access},
                                          "tippecanoe": {"minzoom": z}, "geometry": {"type": "Point", "coordinates": c}}) + "\n")
     assert got == len(ids)
-    print("areas kept:", kept)
+    print("areas kept:", kept, "without a shape:", empty)
+    assert kept and empty < len(ids) * 0.02
 
 
 def biggest_centre(g):
