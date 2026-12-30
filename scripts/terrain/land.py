@@ -97,9 +97,10 @@ def main():
 def biggest_centre(g):
     """A point inside the biggest piece (GDAL), for the name."""
     from osgeo import ogr
+    ogr.UseExceptions()
     o = ogr.CreateGeometryFromJson(json.dumps(g))
     if o.GetGeometryName() == "MULTIPOLYGON":
-        o = max((o.GetGeometryRef(i) for i in range(o.GetGeometryCount())), key=lambda q: q.GetArea())
+        o = max((o.GetGeometryRef(i).Clone() for i in range(o.GetGeometryCount())), key=lambda q: q.GetArea())
     p = o.Buffer(0).PointOnSurface() if not o.IsValid() else o.PointOnSurface()
     if p is None or p.IsEmpty():
         p = o.Centroid()

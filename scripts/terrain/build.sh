@@ -20,7 +20,10 @@ if [[ $what == *" hills "* ]]; then
   mkdir -p cells; : > missing.txt
   python3 - > squares.txt <<'P'
 from osgeo import ogr
-ds = ogr.Open("area.gpkg"); g = next(iter(ds.GetLayer(0))).GetGeometryRef()
+ogr.UseExceptions()
+ds = ogr.Open("area.gpkg"); layer = ds.GetLayer(0)
+feature = layer.GetNextFeature()  # GDAL frees the shape with its feature, so hold on to it
+g = feature.GetGeometryRef()
 w, e, s, n = g.GetEnvelope()
 import math
 for y in range(math.floor(s), math.ceil(n)):
