@@ -7,7 +7,11 @@ jobs:
   ls:
     runs-on: ubuntu-latest
     steps:
-      - run: |
+      - name: iFixit and WikiMed
+        run: |
           for d in ifixit other; do
             curl -fsSL https://download.kiwix.org/zim/$d/ | grep -oE 'href="(ifixit|mdwiki)[^"]+"' | sort | tail -30
           done
+      - name: Stack Exchange sites, with sizes
+        run: |
+          curl -fsSL https://download.kiwix.org/zim/stack_exchange/ | sed -E 's/<[^>]+>/ /g' | grep -E '\.zim' | grep -vE '\.(pt|es|ru|ja)_|stackoverflow' | tr -s ' '
