@@ -1,0 +1,14 @@
+name: Probe book sources
+on: { push: { paths: [".github/workflows/probe.yml"] } }
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils >/dev/null
+      - run: |
+          for q in 'title:(still-hunter) AND creator:(van dyke)' 'title:(still hunter) AND mediatype:texts' 'title:(theater of operations electrical systems)' 'title:(electrician) AND title:(FM 5-424)' 'title:(game) AND title:(butcher OR dressing) AND mediatype:texts AND date:[1890-01-01 TO 1929-12-31]' 'title:(deer hunting) AND mediatype:texts AND date:[1870-01-01 TO 1929-12-31]' 'title:(slaughtering) AND creator:(united states)'; do
+            echo "A ## $q"; curl -sG --max-time 40 https://archive.org/advancedsearch.php --data-urlencode "q=$q" -d 'fl[]=identifier&fl[]=title&fl[]=year&fl[]=creator&rows=15&output=json' | jq -r '.response.docs[]|"A \(.identifier) | \(.title) | \(.year) | \(.creator)"' | cut -c1-200; done
+      - run: |
+          probe() { f=$(mktemp); c=$(curl -sL --connect-timeout 10 --max-time 60 -A "Mozilla/5.0 (Android 12; Mobile)" -o $f -w '%{http_code}' "$1"); echo "P $1 | $c | $(stat -c %s $f) | $(pdfinfo $f 2>/dev/null | grep Pages)"; pdftotext -l 6 $f - 2>/dev/null | tr -s '[:space:]' ' ' | cut -c1-2500 | sed 's/^/P    /'; pdftotext $f - 2>/dev/null | grep -iE 'copyright|©|\(c\) [12]|public release|unlimited|royalty-free' | head -5 | sed 's/^/P  RIGHTS /'; }
+          export -f probe
+          printf '%s\n' https://corpora.tika.apache.org/base/docs/govdocs1/811/811542.pdf https://www.standards.doe.gov/standards-documents/1000/1084-bhdbk-1995/@@images/file https://nrel.gov/docs/fy99osti/27031.pdf https://www.nrel.gov/docs/legosti/fy97/6981.pdf https://www.osti.gov/servlets/purl/6055164 https://www.osti.gov/servlets/purl/6959528 | xargs -P 6 -I{} bash -c 'probe {}'
