@@ -1,0 +1,27 @@
+name: Terrain probe
+on:
+  push:
+    branches: [claude/project-thread-nkacxm]
+    paths: [".github/workflows/terrain-probe.yml"]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: |
+          for i in 6759abcfd34edfeb8710a004 6759b69fd34edfeb8710a3ea; do
+            curl -sS -m 60 "https://www.sciencebase.gov/catalog/item/$i?format=json" -o i.json
+            python3 - <<'P'
+          import json
+          try:
+              d=json.load(open('i.json'))
+              print(d['title']); print(d.get('rights')); 
+              for f in d.get('files',[]): print(f['name'],f['size'],f.get('downloadUri'),f['url'])
+          except Exception as e: print(e, open('i.json').read()[:400])
+          P
+          done
+          u=$(curl -s "https://www.sciencebase.gov/catalog/item/6759abcfd34edfeb8710a004?format=json" | python3 -c "import json,sys; print([f for f in json.load(sys.stdin)['files'] if '_TN' in f['name'] and 'GDB' in f['name'].upper()][0]['url'])")
+          curl -sSL -m 200 -o tn.zip -w '%{http_code} %{content_type} %{size_download}\n' "$u"; file tn.zip; unzip -l tn.zip | head -20
+      - if: always()
+        run: |
+          curl -s -m 60 "https://services.arcgis.com/v01gqwM5QqNysAAi/arcgis/rest/services?f=json" | python3 -c "import json,sys; [print(s['name'],s['type']) for s in json.load(sys.stdin)['services'] if 'pad' in s['name'].lower() or 'protect' in s['name'].lower() or 'access' in s['name'].lower()]"
