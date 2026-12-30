@@ -20,6 +20,6 @@ jobs:
               words = q.lower().split()
               hits = [r for r in rows if all(w in (r["Title"] + " " + r["Subjects"]).lower() for w in words) and "fiction" not in r["Subjects"].lower() and "poetry" not in r["Subjects"].lower()]
               print("##", q, len(hits))
-              for r in hits[:25]:
+              for r in hits[:40]:
                   print(f'  {r["Text#"]:>6} {r["Title"][:90]!r} | {r["Authors"][:50]} | {r["Subjects"][:80]}')
           PY
