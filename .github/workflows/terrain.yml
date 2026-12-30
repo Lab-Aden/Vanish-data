@@ -1,0 +1,70 @@
+# Builds the hills, water and public land packs for each state in terrain.txt
+# (US Government public-domain data) and publishes them in the "terrain" release:
+#   <state>.vhills  elevation lines   <state>.vwater  streams, lakes, springs   <state>.vland  public land
+# Runs when asked, or when terrain-only.txt (which states, or "all") changes.
+name: Hills, water and public land packs
+
+on:
+  workflow_dispatch:
+    inputs:
+      only: { description: "States (space-separated names from terrain.txt), or all", default: "all" }
+      what: { description: "Which packs", default: "hills water land" }
+  push:
+    paths: ["terrain-only.txt"]
+
+permissions: { contents: write }
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs: { states: "${{ steps.pick.outputs.states }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - id: pick
+        env: { ONLY: "${{ inputs.only }}" }
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'P'
+          import json, os
+          only = (os.environ["ONLY"] or open("terrain-only.txt").read()).split()
+          rows = [l.split() for l in open("terrain.txt") if l.strip()]
+          unknown = set(only) - {r[0] for r in rows} - {"all"}
+          assert only and not unknown, f"unknown states: {unknown}"
+          print("states=" + json.dumps([dict(zip(("name", "st", "state", "ft"), r)) for r in rows if "all" in only or r[0] in only]))
+          P
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release view terrain -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create terrain -R "$GITHUB_REPOSITORY" --latest=false \
+            --title "Hills, water and public land" \
+            --notes "Elevation lines (.vhills), streams, lakes and springs (.vwater) and public land (.vland) for each US state. Data: U.S. Geological Survey, National Geospatial Program (3DEP, NHD) and Gap Analysis Project (PAD-US 4.1), public domain."
+
+  build:
+    needs: list
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix: { state: "${{ fromJSON(needs.list.outputs.states) }}" }
+    name: ${{ matrix.state.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools and disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo apt-get update -q && sudo apt-get install -yq gdal-bin python3-gdal tippecanoe
+          df -h /
+      - name: Build
+        env: { WHAT: "${{ inputs.what || 'hills water land' }}" }
+        run: |
+          mkdir work && cd work
+          bash ../scripts/terrain/build.sh ${{ matrix.state.name }} ${{ matrix.state.st }} ${{ matrix.state.state }} ${{ matrix.state.ft }} $WHAT
+      - name: Publish
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          cd work
+          for f in *.v*; do
+            [ "$(head -c 7 "$f")" = PMTiles ] || { echo "::error::$f is not a map file"; exit 1; }
+            [ "$(stat -c %s "$f")" -lt 2147000000 ] || { echo "::error::$f is over GitHub's 2 GB file limit"; exit 1; }
+          done
+          for i in 1 2 3 4 5; do gh release upload terrain -R "$GITHUB_REPOSITORY" --clobber ./*.v* && break; [ $i = 5 ] && exit 1; sleep $((i * 20)); done
+          for f in *.v*; do echo "SIZE $f $(stat -c %s "$f")"; done

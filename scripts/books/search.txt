@@ -1,44 +1,42 @@
-fishing
-fly fishing
-angling
-hunting
-camp cookery
-woodcraft
-edible plants
-wild plants
-weeds medicine
-uses of plants indians
-nature's garden blanchan
-field book wild flowers
-drying
-smoking meat
-sausage
-curing
-poultry
-chickens
-goats
-dairy
-cheese making
-butter making
-sheep
-seed
-forge
-smithing
-iron work
-tinsmith
-first aid
-emergencies
-ambulance
-accidents
-nursing
-domestic medicine
-dentistry
-leather work
-harness
-basket
-pottery
-candle
-spinning
-weaving
-well digging
-water supply
+deer
+deer hunting
+still hunting
+big game
+elk
+moose
+bear hunting
+wild turkey
+squirrel
+rabbit hunting
+raccoon
+duck shooting
+wild fowl
+grouse
+quail
+shooting
+shotgun
+rifle
+marksmanship
+hunting dogs
+hunting guns
+hunter
+butchering
+slaughtering
+meat
+meat cutting
+beef
+pork
+lamb
+venison
+game
+skinning
+storage batteries
+batteries
+electric wiring
+electricity farm
+electric lighting
+dynamo
+water power
+wind power
+solar
+generators electric
